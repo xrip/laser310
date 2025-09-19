@@ -46,7 +46,7 @@ uint8_t SCREEN[SCREEN_WIDTH * SCREEN_HEIGHT] = {0};
 uint8_t RAM[16384];
 uint8_t VRAM[VIDEO_RAM_SIZE];
 
-byte ctrl_latch;
+volatile uint8_t ctrl_latch;
 
 void WrZ80(register word address, const register byte value) {
     // printf("WrZ80 %x %x\n", address, value);

@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <stdint.h>
 
+extern volatile uint8_t ctrl_latch;
 HANDLE updateEvent;
 
 #define SOUND_FREQUENCY 44100
@@ -82,7 +83,19 @@ DWORD WINAPI TicksThread(LPVOID lpParam) {
         uint32_t elapsedTime = (uint32_t) (current.QuadPart - start.QuadPart);
 
         if (elapsedTime - last_sound_tick >= hostfreq / SOUND_FREQUENCY) {
-            const int16_t sample = 0;
+            static int phase = 0;
+            int16_t sample = 0;
+
+            if (ctrl_latch & 32) {
+                const int period = 44; // ~1kHz
+                phase++;
+                if (phase >= period) {
+                    phase = 0;
+                }
+                sample = (phase < period / 2) ? 8000 : -8000;
+            } else {
+                phase = 0;
+            }
 
             audio_buffer[sample_index++] = sample;
             audio_buffer[sample_index++] = sample;
